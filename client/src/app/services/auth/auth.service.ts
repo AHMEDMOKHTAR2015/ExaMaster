@@ -157,7 +157,7 @@ export class AuthService extends AuthServiceWithState {
       : this.validateUserRegistrationKey(currentUser);
     if (!problem) return null;
 
-    await this.session.signOut();
+    this.session.signOut();
     this.setCurrentUser(null);
     return problem;
   }
@@ -275,13 +275,18 @@ export class AuthService extends AuthServiceWithState {
    * Homework with no session, and every load it starts in its constructor
    * failed with an error toast. Navigating first destroys the page while the
    * session still stands.
+   *
+   * Nothing may be awaited between the navigation and clearing the user. Until
+   * the user clears, /login is drawn inside the signed-in shell (sidebar, "Hello,
+   * <name>") under the sign-out's "Loading..." overlay, so any wait there, such
+   * as the server's answer to the sign-out request, holds that broken screen up.
    */
   private async endSession(notice?: string): Promise<void> {
     if (this.signingOut) return;
     this.signingOut = true;
     try {
       await this.router.navigate(['/login'], { replaceUrl: true });
-      await this.session.signOut();
+      this.session.signOut();
       this.registrationKeyProblem = null;
       this.setCurrentUser(null);
       if (notice) this.notifications.info(notice, 'Signed out');

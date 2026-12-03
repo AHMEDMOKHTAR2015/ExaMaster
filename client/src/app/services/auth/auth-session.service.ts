@@ -81,16 +81,23 @@ export class AuthSessionService {
     return this.refreshing;
   }
 
-  /** End this session on the server (best effort) and forget it here. */
-  async signOut(): Promise<void> {
+  /**
+   * Forget this session here at once, and end it on the server in the
+   * background (best effort).
+   *
+   * Deliberately not awaitable. Signing out used to wait for the server's
+   * answer before the app let go of the user, and on a slow or waking server
+   * that kept the signed-in shell on screen, with the login page inside it,
+   * under the "Loading..." overlay for as long as the request took. Nothing
+   * depends on that answer: the refresh token is already gone from this device.
+   */
+  signOut(): void {
     const stored = this.readStored();
     this.clear();
     if (!stored) return;
-    try {
-      await this.post('/auth/sign-out', { refreshToken: stored.refreshToken });
-    } catch {
+    this.post('/auth/sign-out', { refreshToken: stored.refreshToken }).catch(() => {
       // Already ended, or offline: either way nothing here can sign in with it any more.
-    }
+    });
   }
 
   /** Forget the session without telling the server (it has already ended there). */

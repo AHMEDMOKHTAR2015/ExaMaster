@@ -64,6 +64,24 @@ describe('AuthSessionService', () => {
     expect([await renewed, ended, session.hasSession()]).toEqual([null, 1, false]);
   });
 
+  it('forgets the session on sign-out at once, and ends it on the server without waiting for the answer', async () => {
+    await signIn(false);
+    session.signOut();
+    // Already gone here, while the sign-out request is still unanswered: the app must not wait on a slow server.
+    expect([session.hasSession(), await session.getAccessToken()]).toEqual([false, null]);
+    const revoke = http.expectOne(`${environment.apiUrl}/auth/sign-out`);
+    expect(revoke.request.body).toEqual({ refreshToken: 'refresh-1' });
+    revoke.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('shrugs off a sign-out request that fails: the session is already gone here', async () => {
+    await signIn(true);
+    session.signOut();
+    http.expectOne(`${environment.apiUrl}/auth/sign-out`).error(new ProgressEvent('error'));
+    await settle();
+    expect(session.hasSession()).toBeFalse();
+  });
+
   it('keeps the session when the server cannot be reached, for a later try', async () => {
     await signIn(false);
     let ended = 0;
