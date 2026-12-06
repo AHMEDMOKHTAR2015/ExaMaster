@@ -45,7 +45,7 @@ describe('QuestionOptionsComponent', () => {
       imports: [QuestionOptionsComponent],
       providers: [
         { provide: TranslateService, useValue: { instant: (key: string) => key, translate: (key: string) => signal(key) } },
-        // Only reached to mark the quiz dirty on select; the real one pulls in Firestore.
+        // Only reached to mark the quiz dirty on select; the real one pulls in the API.
         { provide: QuizService, useValue: { touchCurrentQuiz: () => undefined } }
       ]
     });

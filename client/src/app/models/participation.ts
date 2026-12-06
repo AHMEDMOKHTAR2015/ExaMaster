@@ -100,10 +100,7 @@ export interface ParticipationRecord {
   parentId?: string;
   /**
    * The author of the assignment this submission answers — i.e. who reviews it.
-   * Denormalized by `submitQuiz` so the `reviewQueues` aggregate can bucket the
-   * record without joining back to `homeworkAssignments`. Absent/null on a
-   * standalone practice quiz, and on records written before the aggregate
-   * existed (`recomputeReviewQueues` backfills those).
+   * The server decides it. Absent/null when nobody reviews the attempt.
    */
   teacherId?: string | null;
   stageId: string;

@@ -68,17 +68,17 @@ module.exports = defineConfig([
     rules: { "@angular-eslint/component-selector": "off" },
   },
   {
-    // NO FIREBASE. The app moved off Firebase entirely: data, sign-in and
-    // server logic all live in the QuizMasterPro.Backend API, reached through
-    // `ApiClient`. A Firebase import coming back would quietly reintroduce a
-    // second backend (and a second identity), so it is refused outright.
+    // NO FIREBASE. Data, sign-in and server logic all live in the API in
+    // `../backend`, reached through `ApiClient`. A Firebase import would quietly
+    // introduce a second backend (and a second identity), so it is refused
+    // outright.
     files: ["src/**/*.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
-            { group: ["@angular/fire", "@angular/fire/*", "firebase", "firebase/*", "@firebase/*"], message: "The app no longer uses Firebase. Talk to the API through ApiClient." },
+            { group: ["@angular/fire", "@angular/fire/*", "firebase", "firebase/*", "@firebase/*"], message: "The app does not use Firebase. Talk to the API through ApiClient." },
           ],
         },
       ],

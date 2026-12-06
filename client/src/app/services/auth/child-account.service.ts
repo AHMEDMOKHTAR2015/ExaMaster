@@ -6,10 +6,9 @@ import { AddMyChildParams, CreateAdminUserParams, CreateChildUserParams, CreateP
 /**
  * Creating accounts, through the API (`POST /users`, `POST /me/children`).
  *
- * The server creates the Firebase sign-in with the Admin SDK and the profile in
- * the same request, and removes the sign-in again if the profile cannot be
- * saved. So the browser no longer needs the second Firebase app it used to keep
- * the admin signed in, and no longer spends a family's slot itself: the API
+ * The server creates the sign-in and the profile in the same request, and
+ * removes the sign-in again if the profile cannot be saved; whoever is creating
+ * the account stays signed in. The server also spends the family's slot: it
  * charges the key the *parent* holds, in the same commit as the child.
  *
  * Every method returns the new account's API id.

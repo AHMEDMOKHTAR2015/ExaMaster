@@ -5,7 +5,7 @@ export const environment = {
   production: false,
 
   /**
-   * The QuizMasterPro.Backend API, run locally (in the backend repo):
+   * The API, run locally (in `../backend`):
    *   dotnet run --project src/Services/QuizMaster/QuizMaster.API
    * On an empty database it creates only the platform administrator:
    * platform@quizmasterpro.local, password @dminP@$$w0rd. Schools are then

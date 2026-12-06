@@ -11,9 +11,9 @@ import { HomeworkService } from '../../homework.service';
  * The application admin's "Quizzes by Grade & Group" breakdown.
  *
  * Built on request from the lists the API returns whole — the school
- * structure, the bank, teachers' quizzes and every assignment — by the same
- * rules the Firebase trigger used ({@link countQuizzes}). There is no stored
- * aggregate any more, so nothing can drift and nothing needs rebuilding.
+ * structure, the bank, teachers' quizzes and every assignment — by the rules in
+ * {@link countQuizzes}. There is no stored aggregate, so nothing can drift and
+ * nothing needs rebuilding.
  */
 @Injectable({ providedIn: 'root' })
 export class QuizCountsService {

@@ -24,18 +24,11 @@ export interface RegistrationKey {
   childUseCount?: number;
   maxChildUses?: number;
   /**
-   * Stored status, maintained server-side — see
+   * The key's status, as the API reports it. The API derives it from the key
+   * whenever it is asked and never stores it, so it cannot go stale.
+   *
+   * Optional: without it, the app works it out by the same rule — see
    * `shared/registration-key-status.ts`.
-   *
-   * Derived from `active`, `expiresAt` and `parentId`, but persisted so the
-   * admin screen can filter on it with a `where` clause instead of downloading
-   * every key to compute it. Two writers, because it changes for two different
-   * reasons: `onRegistrationKeyWritten` when the key itself is edited, and the
-   * scheduled `expireRegistrationKeys` when time passes and nothing was written.
-   *
-   * Optional for back-compat: keys written before this field existed carry none
-   * until the sweep or the next edit stamps one, and the client falls back to
-   * computing it.
    */
   status?: RegistrationKeyStatus;
 }

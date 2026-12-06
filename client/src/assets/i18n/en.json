@@ -1199,7 +1199,7 @@
       "newEyebrow": "NEW ACCOUNT",
       "editTitle": "Edit user",
       "newTitle": "Add user",
-      "editDesc": "Update name, status, and role-specific fields. Mobile, email, and password are managed via Firebase Auth and can't be changed here.",
+      "editDesc": "Update name, status, and role-specific fields, or set a new password. Mobile and email can't be changed here.",
       "newDesc": "Create a new account. The current admin stays signed in.",
       "role": "Role",
       "lockedWhileEditing": "Locked while editing",

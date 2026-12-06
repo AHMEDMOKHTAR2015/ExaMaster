@@ -1,14 +1,9 @@
 /**
  * A client organization (a school, or a district buying the platform).
  *
- * The document at `tenants/{id}` is both the metadata record below *and* the
- * parent of every tenant-owned collection (`tenants/{id}/classes`,
- * `tenants/{id}/participations`, ...). Tenant-specific configuration lives on
- * these fields rather than in a separate collection, so reading a tenant's
- * settings is the same single document read that proves the tenant exists.
- *
- * Users and registration keys are looked up before the caller's organization
- * is known (at sign-in, at registration), so each carries its organization.
+ * Its `id` is the organization's slug. What an organization owns (its classes,
+ * users, quizzes, participations, …) is kept apart by the API, which answers
+ * every request with the caller's own organization's records only.
  */
 export interface Tenant {
   id: string;

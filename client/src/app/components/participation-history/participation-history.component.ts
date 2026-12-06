@@ -8,7 +8,7 @@ import { HomeworkService } from '../../services/homework.service';
 import { User, ParticipationRecord, AssignmentKind } from '../../models';
 import { participationScorePercent } from '../../shared/participation-score';
 
-/** Page size for the merged feed, applied to the Firebase reads too — each `listByUserDesc` call fetches exactly one page per child. */
+/** Page size for the merged feed, applied to the API requests too — each `listByUserDesc` call fetches exactly one page per child. */
 const PARTICIPATION_PAGE_SIZE = 5;
 
 /**
@@ -34,7 +34,7 @@ export class ParticipationHistoryComponent extends BaseComponent implements OnIn
   readonly children = signal<User[]>([]);
 
   // Merged, newest-first feed across every child, paginated 5-at-a-time,
-  // buffered from Firebase 5 records per child per call — paging past the
+  // buffered from the API 5 records per child per call — paging past the
   // buffered records triggers another round of per-child fetches.
   readonly allParticipations = signal<ParticipationRecord[]>([]);
   readonly allParticipationsPage = signal<number>(0);

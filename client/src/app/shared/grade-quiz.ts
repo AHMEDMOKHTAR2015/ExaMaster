@@ -167,8 +167,8 @@ export function suggestedCompleteAward(answer: ParticipationAnswer): number {
  * keeping only what the student legitimately gets to see immediately: their own
  * response, whether it was right, and its weight.
  *
- * Used by `submitQuiz` when returning results for a not-yet-finished homework
- * attempt — the response the student gets no longer carries `correctOptionId`,
+ * The API does this (`QuizGrader.Redact`) when returning results for a
+ * not-yet-finished homework attempt — the response the student gets no longer carries `correctOptionId`,
  * `correctOptionText`, a Complete blank's `correctAnswer`, or `referenceAnswer`.
  * What survives is a real verdict (`isCorrect`, `earnedPercent`), not a
  * placeholder — a checkmark on a wrong answer does not tell you what the right

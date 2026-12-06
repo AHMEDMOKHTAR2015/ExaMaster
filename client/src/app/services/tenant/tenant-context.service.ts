@@ -1,24 +1,17 @@
 import { Injectable, signal } from '@angular/core';
 
 /**
- * The tenant the signed-in user belongs to, resolved once at sign-in and read
- * by every Firestore repository to scope its collection paths.
+ * The tenant the signed-in user belongs to, for display and for the app's own
+ * models. It is never sent to the API, which reads the caller's organization
+ * from their user record on every request.
  *
- * Deliberately has no dependencies of its own. The obvious shape —
- * `computed(() => authService.user()?.tenantId)` — would make
- * `firestore-repository.ts` import `AuthService`, which imports the
- * `services/admin` barrel, which re-exports repositories that extend
- * `FirestoreRepository`: a module cycle that fails at class-extends time. So
- * the data flows the other way instead, with `AuthService` as the sole writer
- * (see `AuthService.setCurrentUser`).
- *
- * Like `roles`, the value comes from the user's own `users/{uid}` document
- * rather than a custom auth claim, so moving a user between organizations —
- * or out of one — takes effect on their next request instead of waiting for an
- * ID token to refresh.
+ * Deliberately has no dependencies of its own: the admin services read it, and
+ * `AuthService` imports their barrel, so reading `AuthService` from here would
+ * be a module cycle. The data flows the other way instead, with `AuthService` as
+ * the sole writer (see `AuthService.setCurrentUser`).
  */
 /**
- * Thrown when a repository asks for the tenant and there isn't one.
+ * Thrown when a service asks for the tenant and there isn't one.
  *
  * A distinct type because the same absence means two very different things, and
  * only one of them is a fault:
@@ -29,8 +22,7 @@ import { Injectable, signal } from '@angular/core';
  *   nobody to show one to, so the right response is to abandon the work
  *   quietly.
  * - `unresolved` — somebody is signed in but carries no `tenantId`. That is a
- *   real defect (an incomplete backfill, a user document written by hand), and
- *   it must stay loud.
+ *   real defect, and it must stay loud.
  */
 export class TenantUnavailableError extends Error {
   constructor(
@@ -97,7 +89,7 @@ export class TenantContextService {
     this._signedOut.set(signedOut);
   }
 
-  /** True when there is a tenant to build a path from. Never throws. */
+  /** True when there is a tenant. Never throws. */
   hasTenant(): boolean {
     return this._tenantId() !== null;
   }
@@ -105,9 +97,8 @@ export class TenantContextService {
   /**
    * The current tenant, or a thrown error when there isn't one.
    *
-   * Callers build Firestore paths from the result, so returning a placeholder
-   * for a missing tenant would silently point reads and writes at the wrong
-   * subtree. Failing loudly is the only safe option.
+   * A placeholder for a missing tenant would be taken for a real organization,
+   * so failing loudly is the only safe option.
    *
    * @param context label of the calling service, for the error message.
    */

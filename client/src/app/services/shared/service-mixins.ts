@@ -104,9 +104,8 @@ export function ServiceStateMixin<TBase extends Constructor<MixinBase>>(Base: TB
     /**
      * Global loading counter — every executeWithState call increments on entry and
      * decrements on exit, so the app-wide LoadingSpinnerComponent appears whenever
-     * ANY service operation is in flight. The HTTP interceptor handles HttpClient
-     * traffic; this handles every Firebase Firestore/Auth call (which doesn't go through
-     * HttpClient at all).
+     * ANY service operation is in flight. The HTTP interceptor counts single requests;
+     * this covers a whole operation, including the time between its requests.
      *
      * Resolved via `inject()` at construction time, which is valid here because
      * services using this mixin are themselves @Injectable and constructed inside

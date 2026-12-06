@@ -6,7 +6,7 @@ import { insertValue, TranslationObject } from '@ngx-translate/core';
  * into the nested shape ngx-translate wants, and deciding whether an override
  * is safe to apply.
  *
- * Deliberately free of Angular and Firebase so both the runtime merge and the
+ * Deliberately free of Angular and of any I/O so both the runtime merge and the
  * editor can share one definition of "valid", and so it is testable without a
  * TestBed.
  */
@@ -113,10 +113,9 @@ export function validateOverride(baseValue: string, overrideValue: string): Over
 /**
  * Reduce a stored override map to the entries that are safe to merge.
  *
- * This is the load-bearing check, not the editor's. A document can reach
- * Firestore from an older client, a script, or the console, and whatever is in
- * it gets merged into the UI of every member of that school. Anything
- * suspicious is dropped so the label falls back to the shipped one.
+ * This is the load-bearing check, not the editor's. An override can be stored
+ * by an older client or a script, and whatever is stored gets merged into the UI
+ * of every member of that school. Anything suspicious is dropped so the label falls back to the shipped one.
  *
  * Dropping an entry whose key is absent from the base also handles the ordinary
  * case of a developer deleting a key in a later release while a school still

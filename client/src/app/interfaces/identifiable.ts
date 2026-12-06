@@ -1,4 +1,4 @@
-/** Minimum contract for an entity stored in an `id`-keyed Firestore collection. */
+/** Minimum contract for an entity that has an id. */
 export interface Identifiable {
   id: string;
 }

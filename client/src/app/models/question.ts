@@ -13,7 +13,7 @@ import { Option } from './option';
  *   share of the quiz score (see `shared/explain-question.ts`).
  *
  * `questionTypeId` stays a plain `number` on every model to avoid cast churn at
- * the Firestore mapping boundaries — these constants are the canonical values to
+ * the API mapping boundaries — these constants are the canonical values to
  * compare against.
  */
 export const QUESTION_TYPE = {

@@ -2,7 +2,7 @@
  * Where a user lands after signing in.
  *
  * Extracted from `AuthService.getPostLoginRoute` so the routing table can be
- * read — and tested — without Firebase. The rule that needs pinning is the
+ * read — and tested — without signing in. The rule that needs pinning is the
  * `platformAdmin` short-circuit: the vendor belongs to no organization, so every
  * tenant-scoped dashboard would render empty for them, and that check therefore
  * has to happen *before* the strategy is consulted rather than inside it.

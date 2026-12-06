@@ -2,8 +2,7 @@
  * The sign-in gate for a Registration Key, as a pure decision.
  *
  * This lived inside `AuthService.validateUserRegistrationKey`, where reaching it
- * meant standing up Firebase Auth and Firestore. The fetch stays in the service;
- * what is pinned here is the part that actually encodes a rule — which problem
+ * meant signing somebody in. The fetch stays in the service; what is pinned here is the part that actually encodes a rule — which problem
  * blocks sign-in, and which of the two audiences is told about it.
  *
  * The child wording is the load-bearing half: a child's key is their *parent's*,

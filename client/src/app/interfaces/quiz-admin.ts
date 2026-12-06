@@ -13,19 +13,18 @@ export interface QuizAdminItem {
   subjectId?: string;
   semester?: QuestionSemester;
   /**
-   * The teacher who reviews attempts at this quiz — their **auth uid**, not
-   * their `teachers/{id}`.
+   * The teacher who reviews attempts at this quiz — their **user id**, not
+   * the id of their roster record (`Teacher`).
    *
    * A bank quiz reaches students without anyone assigning it, so unlike a
    * homework there is no `createdBy` to say whose queue a submission lands in.
    * Without this, any answer needing a human mark (Explain, Complete) would sit
-   * pending with nobody able to reach it. `submitQuiz` copies this onto the
-   * participation record's `teacherId`, which is what both the review-queue
-   * badge and the Validation tab key off.
+   * pending with nobody able to reach it. The server makes them the submission's
+   * reviewer, which is what both the review-queue badge and the Validation tab
+   * go by.
    *
-   * The uid, specifically, because that is what `ParticipationRecord.teacherId`
-   * and `reviewQueues/{teacherId}` already mean — a `teachers` record is a
-   * roster entry and may not even have a sign-in.
+   * The user id, specifically, because a reviewer has to sign in, and a roster
+   * record may not even have a sign-in.
    *
    * Optional on the type for back-compat with quizzes saved before this existed;
    * the admin builder requires it on every save.
@@ -78,8 +77,8 @@ export interface QuestionAdminItem {
 }
 
 /**
- * A row in the `/Answers` node — kept separate from `/Questions` so correct
- * answers never reach the client before submission. `correctOptionId` carries a
+ * A question's answer key — kept separate from the question so correct answers
+ * never reach a student before submission. `correctOptionId` carries a
  * Choose or Right-or-Wrong answer; `correctBlanks` (ordered by blank index)
  * carries a Complete answer; `referenceAnswer` carries an Explain model answer.
  * Exactly one is set per row; the others are written as `null`.

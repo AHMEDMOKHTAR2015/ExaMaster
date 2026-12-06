@@ -15,7 +15,7 @@ export interface QuizConfig {
      * "One Time Join": the student gets one, uninterrupted sitting.
      *
      * Optional rather than required so every existing config literal (and every
-     * quiz already in Firestore) keeps compiling and reading as `false`. When
+     * quiz saved without it) keeps compiling and reading as `false`. When
      * true the runner hides the app chrome, refuses to let the attempt be
      * abandoned, and records a lock the student cannot clear themselves — see
      * `services/quiz/quiz-lockdown.service.ts`.

@@ -61,7 +61,7 @@ export interface BulkUploadQuestionInput {
   correctBlanks?: string[];
   /** Explain only: the prompt as rich HTML. */
   subjectHtml?: string;
-  /** Explain only: the model answer. Belongs to `/Answers`, never `/Questions`. */
+  /** Explain only: the model answer. Part of the answer key, never of the question a student is sent. */
   referenceAnswer?: string;
   /** Explain only: share of the whole quiz score, 1–100. */
   weightPercent?: number;

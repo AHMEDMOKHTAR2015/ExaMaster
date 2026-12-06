@@ -11,11 +11,8 @@ import { TenantUnavailableError } from '../services/tenant/tenant-context.servic
  * surfaced as a wall of red `no tenant resolved for the current user` traces on
  * every logout.
  *
- * It cannot be caught where it is raised. A repository builds its path as an
- * *argument*: `paginateQuery(this.col(), …)` evaluates `col()` — and therefore
- * `requireTenantId()` — before `paginateQuery` is entered and before the
- * `run()` wrapper inside it can catch anything. The throw escapes every layer
- * of the repository's own handling by construction, which leaves the boundary.
+ * It is caught here rather than where it is raised, because any link of any of
+ * those chains can be the one that finds the session gone.
  *
  * Only the `signed-out` reason is absorbed, and only into a debug line: the
  * work was abandoned because the person who asked for it has gone, so there is

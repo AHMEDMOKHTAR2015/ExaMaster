@@ -10,15 +10,13 @@ export const DEFAULT_TEACHER_PASSWORD = 'P@$$123456';
 /**
  * Gives a roster teacher an app login, through the API (`POST /teachers/{id}/login`).
  *
- * The server creates the Firebase sign-in with the Admin SDK, so the admin's
- * own session is never touched: the browser no longer needs the second Firebase
- * app it used for this. Idempotent, like before:
+ * The server creates the sign-in, so the admin's own session is never touched.
+ * Idempotent:
  *  - no email on the record → skipped;
  *  - an account of this school with that email → it gets the teacher role and the link;
  *  - otherwise → a new sign-in with the default password;
- *  - an email that already signs in elsewhere is reported, never adopted: anyone
- *    can create a Firebase account for any address, so adopting it would give
- *    teacher access to whoever registered it first.
+ *  - an email that already signs in elsewhere is reported, never adopted:
+ *    adopting it would give teacher access to whoever holds that account.
  */
 @Injectable({ providedIn: 'root' })
 export class TeacherAccountService {

@@ -27,8 +27,7 @@ export const toApiRoles = (roles: readonly AdminRole[]): ApiRole[] => roles.map(
  * translated back here and nothing that reads `roles`/`accountType` changes.
  *
  * `id` is the API id every reference to a person uses, and `uid` is the same
- * value: the app keyed people by `uid` throughout, and sign-in is leaving
- * Firebase, so its uid names nobody the app needs to find. `tenantId` is the
+ * value, because the app keys people by `uid` throughout. `tenantId` is the
  * organization's slug.
  */
 export function toUser(user: ApiUser, tenantSlug: string | undefined, provider: AuthProvider = 'email'): User {
@@ -69,7 +68,7 @@ export function toAppUser(me: ApiCurrentUser): User {
   return toUser(me.user, me.tenant?.slug);
 }
 
-/** The organization from `GET /me`, as the app's `Tenant` (its id is the slug, as in `tenants/{id}`). */
+/** The organization from `GET /me`, as the app's `Tenant` (its id is the slug). */
 export function toAppTenant(tenant: ApiTenant | null): Tenant | null {
   if (!tenant) return null;
   return {

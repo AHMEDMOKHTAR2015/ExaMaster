@@ -2,12 +2,12 @@
  * Helpers for the "Right or Wrong" (true/false) question type.
  *
  * Kept out of any component/service so it can be unit-tested without a browser
- * or Firebase (mirrors `shared/complete-question.ts` and
+ * or the API (mirrors `shared/complete-question.ts` and
  * `shared/bulk-question-upload.ts`). Nothing here does I/O.
  *
  * Storage model: a Right or Wrong question is persisted as an ordinary
- * two-option Choose question — the canonical `Right`/`Wrong` pair on
- * `/Questions` and a plain `correctOptionId` on `/Answers`. That is deliberate:
+ * two-option Choose question — the canonical `Right`/`Wrong` pair as its
+ * options and a plain `correctOptionId` as its answer key. That is deliberate:
  * every downstream path (answered-detection, grading, the result screen, the
  * teacher review popup) already handles a Choose question, so the new type needs
  * no branch in any of them. `questionTypeId: 3` exists so the *authoring* UI can
@@ -40,7 +40,7 @@ export function buildRightWrongOptions(): { id: number; name: string }[] {
   ];
 }
 
-/** Map the authoring toggle to the `correctOptionId` written to `/Answers`. */
+/** Map the authoring toggle to the `correctOptionId` of the answer key. */
 export function rightWrongCorrectOptionId(isRight: boolean): number {
   return isRight ? RIGHT_WRONG_OPTION.RIGHT : RIGHT_WRONG_OPTION.WRONG;
 }

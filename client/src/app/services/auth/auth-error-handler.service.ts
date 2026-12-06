@@ -2,27 +2,10 @@ import { Injectable, inject, signal } from '@angular/core';
 import { NotificationService } from '../notification.service';
 
 /**
- * Authentication error codes mapping
+ * Wording for the failures this app raises itself, keyed by message. The API
+ * words its own refusals, and those are shown as they are.
  */
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
-  'auth/popup-closed-by-user': 'Sign in was cancelled. Please try again.',
-  'auth/popup-blocked': 'Popup was blocked. Please allow popups for this site.',
-  'auth/account-exists-with-different-credential': 'An account already exists with this email using a different sign-in method.',
-  'auth/network-request-failed': 'Network error. Please check your connection.',
-  'auth/cancelled-popup-request': 'Only one popup request allowed at a time.',
-  'auth/invalid-email': 'Invalid email address format.',
-  'auth/user-disabled': 'This account has been disabled.',
-  'auth/user-not-found': 'No account found with this email.',
-  'auth/wrong-password': 'Incorrect password. Please try again.',
-  'auth/email-already-in-use': 'This email is already registered.',
-  'auth/weak-password': 'Password is too weak. Please use a stronger password.',
-  'auth/too-many-requests': 'Too many attempts. Please try again later.',
-  'auth/operation-not-allowed': 'This sign-in method is not enabled.',
-  'auth/requires-recent-login': 'Please sign in again to complete this action.',
-  'auth/credential-already-in-use': 'This credential is already associated with another account.',
-  'auth/invalid-credential': 'Invalid credentials. Please check and try again.',
-  'auth/invalid-verification-code': 'Invalid verification code.',
-  'auth/invalid-verification-id': 'Invalid verification ID.',
   'Database timeout': 'Database operation timed out. Please try again.',
   'Account is deactivated.': 'Account is deactivated.',
   'Registration key expired or inactive.': 'Registration key expired or inactive.',
@@ -47,7 +30,8 @@ export class AuthError extends Error {
     Object.setPrototypeOf(this, AuthError.prototype);
   }
 
-  static fromFirebaseError(error: unknown): AuthError {
+  /** An error that carries a code: a `ServiceError`, whose message is the API's own. */
+  static fromCodedError(error: unknown): AuthError {
     const err = error as { code?: string; message?: string };
     const code = err?.code || 'unknown';
     const message = AUTH_ERROR_MESSAGES[code] || err?.message || 'An unexpected error occurred.';
@@ -109,9 +93,9 @@ export class AuthErrorHandlerService {
     }
 
     if (error instanceof Error) {
-      // Check if it's a Firebase error with a code
+      // A ServiceError (or anything else that carries a code)
       if ('code' in error) {
-        return AuthError.fromFirebaseError(error);
+        return AuthError.fromCodedError(error);
       }
       // Check if message matches known error messages
       if (AUTH_ERROR_MESSAGES[error.message]) {
@@ -125,7 +109,7 @@ export class AuthErrorHandlerService {
     }
 
     if (typeof error === 'object' && error !== null && 'code' in error) {
-      return AuthError.fromFirebaseError(error);
+      return AuthError.fromCodedError(error);
     }
 
     return new AuthError('unknown', 'An unexpected error occurred.', error);
@@ -143,19 +127,6 @@ export class AuthErrorHandlerService {
    */
   clearError(): void {
     this._lastError.set(null);
-  }
-
-  /**
-   * Check if we should fall back to redirect auth based on error
-   */
-  shouldUseRedirect(error: unknown): boolean {
-    const authError = this.normalizeError(error);
-    // Don't redirect if multiple popups were triggered
-    if (authError.code === 'auth/cancelled-popup-request') {
-      return false;
-    }
-    // Redirect for all other popup-related errors
-    return true;
   }
 }
 

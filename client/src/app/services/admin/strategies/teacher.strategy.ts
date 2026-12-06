@@ -51,7 +51,7 @@ export class TeacherStrategy implements AdminRoleStrategy {
   }
 
   // Teachers manage homework, but only their own assignments (scoped in the UI
-  // by createdBy and enforced by the Firestore rules).
+  // by createdBy and enforced by the API).
   canManageHomework(): boolean {
     return true;
   }

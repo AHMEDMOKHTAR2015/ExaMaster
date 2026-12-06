@@ -2,15 +2,15 @@
  * Helpers for the "Explain" (open response) question type.
  *
  * Kept out of any component/service so it can be unit-tested without a browser
- * or Firebase (mirrors `shared/complete-question.ts`). Nothing here does I/O and
+ * or the API (mirrors `shared/complete-question.ts`). Nothing here does I/O and
  * nothing here touches the DOM — the HTML helpers are deliberately string-only
  * so they run identically in the grader, the authoring validator and tests.
  *
  * Authoring shape: a rich-HTML `subject` (the prompt) plus a rich-HTML
  * `referenceAnswer` (the model answer), and a `weightPercent` — the share of the
  * whole quiz score this question is worth. The reference answer is the answer
- * key, so it lives on `/Answers`, never on `/Questions`. The subject is safe to
- * expose and is stored on `/Questions` alongside a plain-text `name`.
+ * key, so it never travels with the question a student is sent. The subject is
+ * safe to expose and goes with the question, alongside a plain-text `name`.
  */
 
 /** Default share of the quiz score for an Explain question with no authored weight. */
@@ -23,12 +23,11 @@ export const MAX_EXPLAIN_WEIGHT_PERCENT = 100;
 /**
  * Ceiling for a single authored HTML field, in UTF-8 bytes.
  *
- * Firestore caps a whole *document* at 1 MiB, so this budget is shared with
- * every other field on the question. 512 KiB leaves ample room for the rest of
- * the document while still being far beyond any genuine answer.
+ * The API enforces the same limit (`HtmlText.MaxFieldBytes`), so change the two
+ * together. 512 KiB is far beyond any genuine answer.
  *
  * Nothing caps typing — this exists only so a paste-bomb fails save-time
- * validation with a readable message instead of an opaque write error.
+ * validation with a readable message before it is sent.
  */
 export const MAX_HTML_FIELD_BYTES = 512 * 1024;
 

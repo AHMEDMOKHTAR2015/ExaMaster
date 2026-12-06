@@ -121,7 +121,8 @@ export class AppUserService {
    * The editable parts of an account, each through its own API call: the name,
    * the roles, the active flag, and for a child the class (the stage and grade
    * follow from it) and the parent (the family's slot moves with the child,
-   * server-side). Identity (email, sign-in) is Firebase's and never changes here.
+   * server-side). The email and mobile number never change here, and a password has
+   * its own call ({@link setPassword}).
    */
   async updateUserProfile(
     id: string,

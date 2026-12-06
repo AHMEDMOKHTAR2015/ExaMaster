@@ -33,7 +33,7 @@
     @if (!resultsAvailable()) {
       <!--
         A graded assignment submitted before its due date: the server withheld
-        the answer key (see functions/src/submit-quiz.ts) so an early,
+        the answer key (`QuizGrader.Redact` in the API) so an early,
         throwaway submission can't be used to read it ahead of a later attempt.
         The score above is real and final regardless — only this per-question
         detail is deferred.
@@ -164,9 +164,8 @@
   <!--
     Action Buttons. There is deliberately no "Retake" here: an attempt is
     recorded the moment it is submitted, and for an assignment the server
-    refuses a second submission outright unless a teacher reopens it
-    (`assertNotAlreadySubmitted` in functions/src/submit-quiz.ts). Offering a
-    retake would hand the student a button that fails.
+    refuses a second submission outright unless the teacher rejected the last
+    one (`Participation.Submit` in the API). Offering a retake would hand the student a button that fails.
   -->
   <div class="quiz-result__button-container">
     <button class="btn btn--primary" (click)="goToDashboard()">

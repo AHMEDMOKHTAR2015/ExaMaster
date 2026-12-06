@@ -2,7 +2,7 @@
  * The Stage → Grade → Group quiz-count tree behind the application admin's
  * "Quizzes by Grade & Group" popup.
  *
- * Pure functions only — no Angular, no Firebase — so the placement rules can be
+ * Pure functions only — no Angular, no requests — so the placement rules can be
  * tested directly rather than through a component with a dozen injected
  * services.
  */

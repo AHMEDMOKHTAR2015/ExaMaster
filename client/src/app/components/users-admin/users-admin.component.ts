@@ -52,10 +52,10 @@ export class UsersAdminComponent {
   /**
    * The table, paged on the server for the tabs a query can express.
    *
-   * `accountType` is a real stored field, so Parents and Children are `where`
-   * clauses. "All" is unfiltered. Admins is the exception — it means *no*
-   * `accountType` plus a non-empty `roles`, and Firestore cannot match an absent
-   * field — so that tab loads whole instead; see {@link loadUsers}.
+   * Parents and Children are each one role, which the API filters by. "All" is
+   * unfiltered. Admins is the exception — it means administrators *and*
+   * teachers, and the API filters by one role at a time — so that tab loads
+   * whole instead; see {@link loadUsers}.
    */
   readonly userList = PagedList.from<User>(
     () => {
@@ -242,7 +242,7 @@ export class UsersAdminComponent {
     this.allUsers.set(this.userList.items());
   }
 
-  /** Refresh the three server-counted tab badges. Aggregations, no document reads. */
+  /** Refresh the three server-counted tab badges. Counts from the API, no rows. */
   private async refreshUserCounts(): Promise<void> {
     try {
       const [all, parents, children] = await Promise.all([
@@ -304,7 +304,7 @@ export class UsersAdminComponent {
   /**
    * Switch tab and re-query.
    *
-   * The tab is now part of the Firestore query, not a filter over a downloaded
+   * The tab is part of the request, not a filter over a downloaded
    * list, so changing it must reload — and reloading is also what drops the
    * cached cursors, which belong to the previous tab's result set.
    */

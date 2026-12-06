@@ -16,7 +16,7 @@ import { isQuestionAnswered } from '../shared/quiz-runner';
  *
  * The subject is rendered with `[innerHTML]`, which Angular sanitizes. It is
  * authored content from a teacher, and it is never the answer — the model
- * answer stays on `/Answers` until submission.
+ * answer stays on the server until submission.
  */
 @Component({
     selector: 'question-explain',

@@ -22,9 +22,8 @@ export interface User {
   providerId: AuthProvider;
   accountType?: 'parent' | 'child';
   /**
-   * The organization this account belongs to — the `tenants/{tenantId}` whose
-   * subtree holds every record the user may touch. Optional only until the
-   * backfill completes; `platformAdmin` accounts never carry one.
+   * The organization this account belongs to, by its slug (`Tenant.id`).
+   * `platformAdmin` accounts never carry one.
    *
    * As privileged as `roles`: only the server sets it, so a user cannot move
    * themselves into another organization.

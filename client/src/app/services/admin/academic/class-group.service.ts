@@ -4,7 +4,7 @@ import { ApiClient } from '../../api/api-client.service';
 import { ApiClassGroup, ApiId, idNumber, idNumbers } from '../../api/api-models';
 import { onePage } from '../../api/list-paging';
 
-// Empty lists read as undefined, as the Firestore version stored them.
+// The app's model leaves an empty list out.
 const orUndefined = (ids: number[]) => (ids.length > 0 ? ids.map(String) : undefined);
 
 const toClass = (group: ApiClassGroup): ClassGroup => ({

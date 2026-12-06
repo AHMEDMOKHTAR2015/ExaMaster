@@ -9,9 +9,8 @@ import { ServiceError } from '../shared/service-error';
 export type ApiParams = Record<string, string | number | boolean | readonly (string | number)[] | null | undefined>;
 
 /**
- * The QuizMasterPro.Backend API, as promises — the shape every feature service
- * already works in, so a service moving off Firestore changes its data source
- * and nothing else. The Firebase ID token is attached by `ApiAuthInterceptor`.
+ * The API in `backend/`, as promises — the shape every feature service works in.
+ * The access token is attached by `ApiAuthInterceptor`.
  *
  * Failures reach callers as a `ServiceError` carrying the API's own message
  * ("This registration key has already been used."), not a generic one for the

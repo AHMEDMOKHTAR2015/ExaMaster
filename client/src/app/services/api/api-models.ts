@@ -1,5 +1,5 @@
 /**
- * The QuizMasterPro.Backend API's response shapes, as it serializes them
+ * The response shapes of the API in `backend/`, as it serializes them
  * (camelCase properties, enums as their names). Kept apart from `models/`:
  * those are the app's own types, and each API service maps into them so the
  * components do not change while the data source does.
@@ -105,7 +105,7 @@ export interface ApiCurrentUser {
   registrationKeyProblem: ApiRegistrationKeyProblem | null;
 }
 
-/** Ids are integers in the API and strings in the app's models (they were Firestore document ids). */
+/** Ids are integers in the API and strings in the app's models. */
 export const idString = (id: number | null | undefined): string | undefined => (id == null ? undefined : String(id));
 
 // ---- school structure (GET /stages, /grades, /classes, /subjects, /teachers) ----
@@ -128,8 +128,8 @@ export interface ApiSavedTeacher { id: number; loginStatus: ApiTeacherLoginStatu
 
 /**
  * The app's string ids back to the API's integers. An id that is not a whole
- * number (a Firestore id on a screen not yet moved) cannot name an API record,
- * so it is dropped rather than sent as NaN.
+ * number (an empty choice in a form) cannot name an API record, so it is dropped
+ * rather than sent as NaN.
  */
 export const idNumbers = (ids: readonly string[] | undefined): number[] =>
   (ids ?? []).map(Number).filter(id => Number.isInteger(id) && id > 0);

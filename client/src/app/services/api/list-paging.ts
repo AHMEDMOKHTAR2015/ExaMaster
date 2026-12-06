@@ -7,8 +7,7 @@ import { PagedSource } from '../shared/query-spec';
  * School-structure lists are small (stages, grades, classes, subjects,
  * teachers of one school), and the API returns each in one response. The
  * tables still page through `PagedSource`, so this pages in memory: the cursor
- * is the offset of the next page. Each call loads the list afresh, as the
- * Firestore version queried afresh.
+ * is the offset of the next page. Each call loads the list afresh.
  */
 export function pagedList<T>(load: () => Promise<T[]>): PagedSource<T> {
   return {

@@ -9,7 +9,7 @@ import { TenantUnavailableError } from '../services/tenant/tenant-context.servic
  * cursor reused against a changed result set returns confidently wrong data.
  */
 
-/** A fake collection that answers cursor pages the way Firestore does. */
+/** A fake list that answers cursor pages the way the services do. */
 function fakeSource(items: string[]) {
   const calls: { cursor?: string; pageSize: number }[] = [];
   const fetchPage = async (pageSize: number, cursor?: string): Promise<PagedResult<string>> => {
@@ -19,8 +19,8 @@ function fakeSource(items: string[]) {
     const end = start + slice.length;
     return {
       items: slice,
-      // Firestore only hands back a cursor when the page was full — a short page
-      // is the last one.
+      // A cursor only comes back when there is another page: a short page is the
+      // last one.
       nextCursor: slice.length === pageSize && end < items.length ? String(end) : undefined
     };
   };

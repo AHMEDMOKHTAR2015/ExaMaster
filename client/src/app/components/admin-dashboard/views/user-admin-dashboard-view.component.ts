@@ -23,7 +23,7 @@ import { resolveSubjectTeaching, SubjectTeaching } from '../../../shared/teachin
 import { participationScorePercent } from '../../../shared/participation-score';
 import { MIN_PASSWORD_LENGTH } from '../../../shared/password-policy';
 
-/** Page size for the selected child's participation history, applied to the Firebase reads too — each `listByUserDesc` call fetches exactly one page. */
+/** Page size for the selected child's participation history, applied to the API requests too — each `listByUserDesc` call fetches exactly one page. */
 const PARTICIPATION_PAGE_SIZE = 5;
 
 @Component({
@@ -147,7 +147,7 @@ export class UserAdminDashboardViewComponent implements OnInit {
   });
 
   // Selected child's participation history — paginated 5-at-a-time, buffered
-  // from Firebase 5 records per call; paging past the buffered records
+  // from the API 5 records per call; paging past the buffered records
   // triggers another 5-record fetch. The merged "all children" feed now lives
   // in ParticipationHistoryComponent (/participation-history).
   readonly selectedChildParticipations = signal<ParticipationRecord[]>([]);

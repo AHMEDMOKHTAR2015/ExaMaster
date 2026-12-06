@@ -65,9 +65,8 @@ describe('QuizRunnerService requiredAll navigation', () => {
         { provide: NotificationService, useValue: { success: () => {}, error: () => {}, warning: () => {} } },
         { provide: NotificationCenterService, useValue: { notify: () => Promise.resolve() } },
         // Containment is off for every fixture here (`oneTimeJoin` is unset), but
-        // the runner injects the service unconditionally and the real one needs
-        // Firestore. Stubbed rather than provided, so these specs stay
-        // Firebase-free.
+        // the runner injects the service unconditionally and the real one calls
+        // the API. Stubbed rather than provided, so these specs make no requests.
         { provide: QuizLockService, useValue: { begin: () => Promise.resolve(), find: () => Promise.resolve(null), recordExit: () => Promise.resolve() } },
         { provide: QuizSubmissionService, useValue: { submit: () => Promise.reject(new Error('not exercised in these tests')) } }
       ]

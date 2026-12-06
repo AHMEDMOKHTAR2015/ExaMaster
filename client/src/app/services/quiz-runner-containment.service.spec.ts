@@ -10,7 +10,7 @@
  *
  * The real `QuizLockdownService` is used rather than a stub: it owns the
  * `active` flag that makes the second exit a no-op, which is the half of the
- * behaviour most likely to regress. Only Firestore is stubbed out.
+ * behaviour most likely to regress. Only the API is stubbed out.
  */
 
 import { TestBed } from '@angular/core/testing';
@@ -155,7 +155,7 @@ describe('QuizRunnerService — One Time Join containment', () => {
   });
 
   /**
-   * A lock that never reached Firestore still leaves a student who walked out.
+   * A lock that never reached the server still leaves a student who walked out.
    * The sitting ends either way — only the "ask your teacher" dialog needs the
    * record, so it is the one thing missing.
    */

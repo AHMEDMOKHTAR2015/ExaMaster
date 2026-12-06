@@ -24,13 +24,11 @@ export interface HomeworkAssignment {
   dueAt: number;
   createdBy: string;
   /**
-   * Display name of whoever created the assignment, denormalized at write time.
+   * Display name of whoever created the assignment, sent by the API with it.
    *
-   * A student cannot join `createdBy` back to a name on their own: `users/{uid}`
-   * is readable only by staff, the account owner and their parent, and `teachers`
-   * documents are keyed by their own id rather than the creator's auth uid — so
-   * there is no client-side path from the uid to a person. Absent on assignments
-   * written before this field existed; the child view falls back to the teacher
+   * A student cannot turn `createdBy` into a name on their own: the API lists
+   * users to staff only, and a roster record (`Teacher`) has its own id rather
+   * than the creator's user id. When it is absent, the child view falls back to the teacher
    * who educates the assignment's subject in that child's class.
    */
   createdByName?: string;

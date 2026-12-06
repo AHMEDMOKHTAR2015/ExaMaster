@@ -2,14 +2,13 @@ import { User, AuthProvider, CompletedQuiz, AdminRole } from '../../models';
 import { ParticipationRecord } from '../../models/participation';
 
 /**
- * Builder for constructing Firebase auth emails from user details.
+ * Builder for the email a family signs in with, made from their mobile number.
  * Email format: {mobileNumber}@mobile.local
  * Example: "01007763077" → "01007763077@mobile.local"
  *
- * Deliberately NOT namespaced by tenant, even though Firebase Auth is a single
- * pool shared by every customer. A mobile number is therefore unique across the
- * whole platform, and the second organization to register one is refused with
- * `auth/email-already-in-use`.
+ * Deliberately NOT namespaced by tenant, even though sign-ins are a single pool
+ * shared by every customer. A mobile number is therefore unique across the whole
+ * platform, and the API refuses the second organization to register one.
  *
  * Namespacing it would need the tenant to be known at *sign-in*, when all the
  * user has typed is a phone number and a password — which means asking them
@@ -117,9 +116,8 @@ export class UserBuilder {
   setProviderId(provider: AuthProvider): this { this._providerId = provider; return this; }
   setAccountType(type: 'parent' | 'child'): this { this._accountType = type; return this; }
   /**
-   * The organization the account joins. Required for every account a customer
-   * creates: security rules reject a `users` document whose `tenantId` is not
-   * the creating admin's own, and an account without one can read nothing.
+   * The organization the account belongs to. The server decides it; an account
+   * without one can read nothing inside a school.
    */
   setTenantId(id: string | undefined): this { this._tenantId = id; return this; }
   setRoles(roles: AdminRole[]): this { this._roles = roles; return this; }
@@ -180,51 +178,4 @@ export class UserBuilder {
       participationCount: this._participationCount
     };
   }
-
-  /**
-   * Serialize a User to a Firestore-safe payload.
-   * Firestore rejects `undefined`; replace optional fields with `null`/sensible
-   * defaults and convert Date instances to ISO strings.
-   */
-  static toFirestorePayload(user: User): Record<string, unknown> {
-    const toIso = (d: unknown) => (d instanceof Date ? d.toISOString() : d);
-    return {
-      uid: user.uid,
-      email: user.email,
-      displayName: user.displayName,
-      firstName: user.firstName ?? null,
-      lastName: user.lastName ?? null,
-      mobileNumber: user.mobileNumber ?? null,
-      photoURL: user.photoURL ?? null,
-      providerId: user.providerId,
-      accountType: user.accountType ?? null,
-      // Written as `null` rather than omitted when absent, so the field always
-      // exists: rules compare it with `get('tenantId', '')`, and a tenantless
-      // document is matched by no organization at all.
-      tenantId: user.tenantId ?? null,
-      // Security rules match this array directly with `roles.hasAny([...])`, so
-      // no denormalized companion field has to be kept in sync alongside it.
-      roles: user.roles ?? null,
-      teacherId: user.teacherId ?? null,
-      parentId: user.parentId ?? null,
-      childIds: user.childIds ?? [],
-      stageId: user.stageId ?? null,
-      gradeId: user.gradeId ?? null,
-      classId: user.classId ?? null,
-      registrationKeyId: user.registrationKeyId ?? null,
-      active: user.active ?? true,
-      createdAt: toIso(user.createdAt),
-      lastLoginAt: toIso(user.lastLoginAt),
-      completedQuizzes: (user.completedQuizzes ?? []).map(q => ({
-        ...q,
-        completedAt: toIso(q.completedAt)
-      })),
-      // `participations` is deliberately not persisted: nothing has ever
-      // populated it (see teacher-stats.service.ts and teacher-dashboard-view),
-      // so it only ever wrote an empty array onto every user document. The live
-      // counter is `participationCount`; the records live in `participations`.
-      participationCount: user.participationCount ?? 0
-    };
-  }
 }
-

@@ -9,9 +9,8 @@ import { ServiceError } from '../../shared/service-error';
  * Submitted attempts, through the API (`/participations`), newest first.
  *
  * The server decides whose attempts a caller may see — staff their
- * organization's, a parent their children's, a student their own — so the
- * parent id the Firestore query needed is no longer passed. Lists carry no
- * answers; {@link getById} returns an attempt whole, which is what the answer
+ * organization's, a parent their children's, a student their own — so no
+ * parent id is sent. Lists carry no answers; {@link getById} returns an attempt whole, which is what the answer
  * popups and the review screen read. The cursor is the next page number.
  */
 const MAX_PAGE = 100;                                    // the API's page-size limit

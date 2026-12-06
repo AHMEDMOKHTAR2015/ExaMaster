@@ -6,32 +6,31 @@ import { isSessionEndedError } from '../services/tenant/tenant-context.service';
 /**
  * Server-side pagination for one list screen.
  *
- * Every admin table used to load its whole collection — `do { … } while (cursor)`
- * until Firestore ran out of pages — and then slice that array in memory to draw
- * "page 1 of 11". It works until a collection grows: the cost is every document
- * on every visit, the memory is every document at once, and the browser stalls
- * long before Firestore does. `participations` grows with every submission
- * forever, and `users` with every enrolment, so this is a question of when.
+ * Every admin table used to load its whole list — `do { … } while (cursor)`
+ * until the pages ran out — and then slice that array in memory to draw
+ * "page 1 of 11". It works until a list grows: the cost is every row on every
+ * visit, and the memory is every row at once. Participations grow with every
+ * submission forever, and users with every enrolment, so this is a question of
+ * when.
  *
  * The algorithm here is lifted from the Questions Bank tab, which has always
  * paged properly; extracting it means the other screens adopt a version that has
  * been in production rather than six new hand-written copies.
  *
- * **Cursors, not offsets.** Firestore has no `OFFSET`, so page N is only
- * reachable by walking cursors from page N-1. {@link goTo} therefore walks
- * forward through any pages it has not seen (one small query each) and caches
- * each cursor it learns, so paging back and forth costs nothing after the first
- * pass. Jumping from page 1 to page 12 costs twelve queries once — the price of
- * a numbered pager, and still far less than reading the whole collection.
+ * **Cursors, not offsets.** A source hands over the next page's cursor with each
+ * page, and only the source knows what is in it (a page number for the lists the
+ * API pages, an offset for those paged in memory). {@link goTo} therefore walks
+ * forward through any pages it has not seen (one small request each) and caches
+ * each cursor it learns. Jumping from page 1 to page 12 costs twelve requests
+ * once, and still far less than reading the whole list.
  *
- * **The total comes from an aggregation query.** `getCountFromServer` bills a
- * fraction of a read regardless of collection size, so the page count is cheap
- * and correct rather than `items.length` over a full download.
+ * **The total is the server's count** of the filtered list, so the page count is
+ * correct without downloading every row.
  *
  * ### What a caller has to know
  *
- * - `fetchPage` must be a *stable ordering* — {@link PagedResult} cursors are
- *   tuples matched to an `orderBy`, so changing the sort means starting over
+ * - `fetchPage` must be a *stable ordering* — a {@link PagedResult} cursor is a
+ *   position in one order, so changing the sort means starting over
  *   ({@link reload}).
  * - `fetchCount` must count the SAME filtered set `fetchPage` reads, or the
  *   pager will offer pages that come back empty.
@@ -43,7 +42,7 @@ export class PagedList<T> {
   /** The current page's rows. Empty until the first {@link reload}. */
   readonly items = signal<T[]>([]);
   readonly currentPage = signal<number>(1);
-  /** Total matching documents, from the server's count — not `items().length`. */
+  /** Total matching rows, from the server's count — not `items().length`. */
   readonly total = signal<number>(0);
   readonly isLoading = signal<boolean>(false);
 

@@ -2,7 +2,7 @@ import { AdminRole } from '../models';
 
 /**
  * What an administrator (or a parent) gives to create an account. The API
- * creates the Firebase sign-in and the profile together; nothing here names a
+ * creates the sign-in and the profile together; nothing here names a
  * uid, a tenant or a slot, because the server decides all three.
  */
 

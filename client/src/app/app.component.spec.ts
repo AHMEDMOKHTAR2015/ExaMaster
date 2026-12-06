@@ -51,21 +51,20 @@ describe('AppComponent', () => {
           provide: TranslateService,
           useValue: { instant: (key: string) => key }
         },
-        // Real one opens a Firestore snapshot listener on the teacher's
-        // `reviewQueues` doc; AppComponent only reads the count for a badge.
+        // Real one reads the teacher's review queue through the API; AppComponent
+        // only reads the count for a badge.
         {
           provide: TeacherReviewQueueService,
           useValue: { pendingCount: signal(0) }
         },
-        // Real one reads the caller's `tenants/{tenantId}` document; the
+        // Real one holds the signed-in person's organization; the
         // sidebar only prints its name. Empty here, which is also what a
         // signed-out user gets, so the label is simply not rendered.
         {
           provide: TenantService,
           useValue: { name: signal('') }
         },
-        // Real one opens two Firestore listeners on the school's label
-        // overrides. AppComponent only reads `settled()` to hold the boot gate;
+        // Real one reads the school's label overrides through the API. AppComponent only reads `settled()` to hold the boot gate;
         // `true` here means "nothing to wait for", which is also what a
         // signed-out visitor gets.
         {

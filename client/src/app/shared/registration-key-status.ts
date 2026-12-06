@@ -1,11 +1,5 @@
 /**
- * A registration key's status — the one definition, shared by both bundles.
- *
- * This used to be computed in the browser at render time, which made it
- * unfilterable: Firestore can only query stored fields, so the admin screen had
- * to download every key to offer an Active/Expired/Used filter. The status is a
- * real field now, written by `onRegistrationKeyWritten` and swept by
- * `expireRegistrationKeys`, so the filter is a `where` clause.
+ * A registration key's status.
  *
  * Pure, no Angular. The API reports each key's status itself; this is the same
  * rule, for the screens that derive a badge from a key they already hold.
@@ -13,7 +7,7 @@
 
 export type RegistrationKeyStatus = 'active' | 'inactive' | 'expired' | 'used';
 
-/** The subset of a key this rule reads. Keeps the function usable from both sides. */
+/** The subset of a key this rule reads. */
 export interface StatusableKey {
   active?: boolean;
   expiresAt?: number | null;
@@ -30,8 +24,8 @@ export interface StatusableKey {
  *  - `expired` outranks `used`, so a key that ran out of time reads as expired
  *    even if a parent had already claimed it.
  *
- * `now` is a parameter rather than a call to `Date.now()` so the scheduled sweep
- * and the tests can both ask "what will this be at time T".
+ * `now` is a parameter rather than a call to `Date.now()` so the tests can
+ * ask "what will this be at time T".
  */
 export function resolveKeyStatus(key: StatusableKey, now: number = Date.now()): RegistrationKeyStatus {
   if (key.active === false) return 'inactive';

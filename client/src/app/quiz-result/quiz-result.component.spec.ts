@@ -8,7 +8,7 @@ import { Question, Quiz, QuizConfig, QUESTION_TYPE, DEFAULT_QUESTION_DURATION_SE
 /**
  * `score()`/`correctCount()` recompute from the live `Question` array by
  * default, but fall back to server-supplied values when `resultsAvailable` is
- * `false` (see `functions/src/submit-quiz.ts`'s delayed reveal). This is the
+ * `false` (the API withholds the key until an assignment is due). This is the
  * one piece of new logic in the component — everything else it does is
  * unchanged, which the first test below pins.
  */

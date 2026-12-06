@@ -6,7 +6,7 @@
  * `platformAdmin` is the vendor's own role and is deliberately not one of
  * them: it is not a member of any tenant, so it resolves to `NoAdminStrategy`
  * like any other non-admin and is checked directly by `platformAdminGuard`
- * instead. Its reach is limited to `tenants/{tenantId}` metadata — onboarding
+ * instead. Its reach is limited to organizations' metadata — onboarding
  * and suspending organizations — never the data inside one.
  */
 export type AdminRole = 'userAdmin' | 'applicationAdmin' | 'teacher' | 'platformAdmin';

@@ -2,7 +2,7 @@
  * Pure parser/grader for the "Complete" (fill-in-the-blank) question type.
  *
  * Kept out of any component/service so it can be unit-tested without a browser
- * or Firebase (mirrors `shared/bulk-question-upload.ts` and
+ * or the API (mirrors `shared/bulk-question-upload.ts` and
  * `shared/quiz-runner.ts`). Nothing here does I/O.
  *
  * Authoring format: free text in which a word immediately followed by the
