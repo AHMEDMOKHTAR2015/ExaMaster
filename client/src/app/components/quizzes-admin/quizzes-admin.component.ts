@@ -51,6 +51,10 @@ interface QuestionRow {
   semesterLabel: string;
 }
 
+/** A bank quiz and a teacher's quiz are numbered separately, so both can be 5: the name cache keys them by kind. */
+const bankQuizKey = (id: number) => `bank:${id}`;
+const teacherQuizKey = (id: string) => `teacher:${id}`;
+
 @Component({
     selector: 'app-quizzes-admin',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -258,8 +262,8 @@ export class QuizzesAdminComponent {
   readonly isQuestionIdLookup = signal<boolean>(false);
 
   /**
-   * Page cursors, indexed by the page they open. Firestore cursors only walk
-   * forward, so every page visited is remembered and paging back replays the
+   * Page cursors, indexed by the page they open. Each page hands over the next
+   * one's cursor, so every page visited is remembered and paging back replays the
    * stored cursor instead of re-walking from the start. `[0]` is `undefined`:
    * page 1 has no cursor.
    */
@@ -385,7 +389,7 @@ export class QuizzesAdminComponent {
   readonly questionFormIsRight = signal<boolean | null>(null);
   /** Explain prompt, as rich HTML. */
   readonly questionFormExplainSubject = signal<string>('');
-  /** Explain model answer, as rich HTML. Written to `/Answers`, never `/Questions`. */
+  /** Explain model answer, as rich HTML. Part of the answer key, never of the question a student is sent. */
   readonly questionFormExplainAnswer = signal<string>('');
   /** Explain share of the whole quiz score, 1–100. */
   readonly questionFormExplainWeight = signal<number>(DEFAULT_EXPLAIN_WEIGHT_PERCENT);
@@ -519,7 +523,7 @@ export class QuizzesAdminComponent {
   readonly homeworkQuizCount = signal<number>(0);
   readonly homeworkOnlyCount = signal<number>(0);
 
-  /** Refresh the three toggle counts. Three aggregation queries, no document reads. */
+  /** Refresh the three toggle counts. Three counts from the API, no rows. */
   private async refreshHomeworkCounts(): Promise<void> {
     try {
       const [all, quiz, homework] = await Promise.all([
@@ -560,12 +564,8 @@ export class QuizzesAdminComponent {
   );
 
   /**
-   * The rows on screen, narrowed by the search box.
-   *
-   * Page-scoped, and it has to be: Firestore has no substring search, so with
-   * the collection no longer in memory there is nothing to search but the page
-   * in front of you. The same trade the Questions Bank tab made — hence its
-   * `noMatchesOnPage` wording, which this reuses.
+   * The rows on screen. The API applies the kind toggle and the search box
+   * ({@link homeworkListFilter}), so a page arrives already narrowed.
    */
   readonly visibleHomeworkRows = computed(() => this.homeworkList.items());
 
@@ -933,7 +933,7 @@ export class QuizzesAdminComponent {
       this.reviewerOptions.set(
         result.items
           .filter(u => u.active !== false)
-          // the reviewer is a person, so their API id (not the Firebase uid) is what a quiz stores
+          // the reviewer is a person, so their API id is what a quiz stores
           .map(u => ({ id: u.id ?? '', name: u.displayName || u.email || u.uid }))
           .sort((a, b) => a.name.localeCompare(b.name))
       );
@@ -997,8 +997,8 @@ export class QuizzesAdminComponent {
    *
    * Pages are walked with stored cursors, so a jump to a page that has never
    * been visited (clicking "12" from page 1) walks forward through the pages
-   * between — one query each. That is the cost of Firestore cursors having no
-   * offset; the numbered pager stays consistent with the other tabs in exchange.
+   * between — one request each. The numbered pager stays consistent with the
+   * other tabs in exchange.
    */
   async loadQuestionsPage(page = 1, run = this.questionGeneration): Promise<void> {
     this.isLoadingQuestions.set(true);
@@ -1576,8 +1576,8 @@ export class QuizzesAdminComponent {
         return;
       }
       // Stored as an ordinary two-option Choose question: the fixed Right/Wrong
-      // pair on `/Questions`, the verdict as a plain `correctOptionId` on
-      // `/Answers`. Every grading and review path then works unchanged.
+      // pair as its options, the verdict as a plain `correctOptionId` in the
+      // answer key. Every grading and review path then works unchanged.
       const question: QuestionAdminItem = {
         id,
         name: statement,
@@ -1612,7 +1612,7 @@ export class QuizzesAdminComponent {
         duration: this.questionFormDuration(),
         ...classification
       };
-      // The model answer is the answer key — it goes to `/Answers` only.
+      // The model answer is the answer key, so it is sent apart from the question.
       if (!(await this.persistQuestion(question, { referenceAnswer }))) return;
       this.cancelQuestionForm();
       await this.refreshQuestions();
@@ -2241,15 +2241,14 @@ export class QuizzesAdminComponent {
    */
   getQuizName(quizId: number): string {
     const fromPicker = this.allQuizzes().find(q => q.id === quizId)?.name;
-    return fromPicker || this.assignmentQuizNames().get(String(quizId)) || `Quiz #${quizId}`;
+    return fromPicker || this.assignmentQuizNames().get(bankQuizKey(quizId)) || `Quiz #${quizId}`;
   }
 
   /**
    * The name of the quiz an assignment actually runs.
    *
    * Not `getQuizName(hw.quizId)`. An assignment built on a teacher-authored quiz
-   * stores `quizSource: 'custom'` with the real quiz at
-   * `teacherQuizzes/{customQuizId}`, and leaves `quizId` at the sentinel `0`
+   * carries `quizSource: 'custom'` with the real quiz in `customQuizId`, and leaves `quizId` at the sentinel `0`
    * (see `HomeworkAssignment.quizSource`). Looking that sentinel up in the bank
    * can never match, so every such row rendered as the literal "Quiz #0" — which
    * is every row in a school whose quizzes are all teacher-authored.
@@ -2257,7 +2256,7 @@ export class QuizzesAdminComponent {
   assignmentQuizName(assignment: HomeworkAssignment): string {
     if (assignment.quizSource === 'custom') {
       const name = assignment.customQuizId
-        ? this.assignmentQuizNames().get(assignment.customQuizId)
+        ? this.assignmentQuizNames().get(teacherQuizKey(assignment.customQuizId))
         : undefined;
       // Falls back to the assignment's own title rather than "Quiz #0": the
       // teacher quiz may have been deleted, and the title is the closest true
@@ -2268,8 +2267,8 @@ export class QuizzesAdminComponent {
   }
 
   /**
-   * Names of the teacher quizzes referenced by the assignments currently on
-   * screen, keyed by quiz id.
+   * Names of the quizzes referenced by the assignments currently on screen,
+   * keyed by kind and id ({@link bankQuizKey}, {@link teacherQuizKey}).
    *
    * Filled on demand from the visible page rather than read out of a full
    * `teacherQuizzes` list. That list is what stops this screen scaling: an
@@ -2280,24 +2279,21 @@ export class QuizzesAdminComponent {
   readonly assignmentQuizNames = signal<Map<string, string>>(new Map());
 
   /**
-   * Fetch any teacher-quiz names this page of assignments needs and does not
-   * already have. One `getDoc` per genuinely new id, so paging back over rows
-   * already seen costs nothing.
+   * Fetch any quiz names this page of assignments needs and does not already
+   * have. One request per genuinely new quiz, so paging back over rows already
+   * seen costs nothing.
    */
   private async cacheQuizNamesFor(assignments: HomeworkAssignment[]): Promise<void> {
     const known = this.assignmentQuizNames();
 
     const missingCustom = [...new Set(
       assignments
-        .filter(a => a.quizSource === 'custom' && a.customQuizId && !known.has(a.customQuizId))
+        .filter(a => a.quizSource === 'custom' && a.customQuizId && !known.has(teacherQuizKey(a.customQuizId)))
         .map(a => a.customQuizId!)
     )];
-    // Bank-sourced rows share the cache, keyed by the stringified numeric id —
-    // the two id spaces cannot collide because a teacher quiz id is a Firestore
-    // auto-id, never a bare number.
     const missingBank = [...new Set(
       assignments
-        .filter(a => a.quizSource !== 'custom' && a.quizId && !known.has(String(a.quizId)))
+        .filter(a => a.quizSource !== 'custom' && a.quizId && !known.has(bankQuizKey(a.quizId)))
         .map(a => a.quizId)
     )];
     if (missingCustom.length === 0 && missingBank.length === 0) return;
@@ -2309,8 +2305,8 @@ export class QuizzesAdminComponent {
 
     this.assignmentQuizNames.update(map => {
       const next = new Map(map);
-      missingCustom.forEach((id, i) => { const q = custom[i]; if (q) next.set(id, q.name); });
-      missingBank.forEach((id, i) => { const q = bank[i]; if (q) next.set(String(id), q.name); });
+      missingCustom.forEach((id, i) => { const q = custom[i]; if (q) next.set(teacherQuizKey(id), q.name); });
+      missingBank.forEach((id, i) => { const q = bank[i]; if (q) next.set(bankQuizKey(id), q.name); });
       return next;
     });
   }
