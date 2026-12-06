@@ -27,44 +27,58 @@
     </div>
   </div>
 } @else if (child(); as child) {
-  <!-- Identity: who, where they are placed, when they were last on -->
+  <!-- Identity: who, and one row of facts: where they are placed, when they were last on, how to reach them -->
   <section class="child-hero" aria-labelledby="child-profile-name">
     <div class="child-hero__main">
-      <span class="kid-avatar kid-avatar--xl" [attr.data-variant]="avatarVariant(child.uid)" aria-hidden="true">{{ initials(child.displayName) }}</span>
+      <span class="kid-avatar kid-avatar--xl" aria-hidden="true">{{ initials(child.displayName) }}</span>
       <div class="child-hero__identity">
         <span class="child-hero__eyebrow">{{ 'childProfile.eyebrow' | translate }}</span>
         <h1 id="child-profile-name" class="child-hero__name">{{ child.displayName }}</h1>
-        <div class="child-hero__chips">
-          <span class="child-hero__chip">
-            <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12v5c3 2 9 2 12 0v-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <span class="child-hero__chip-key">{{ 'common.stage' | translate }}</span>
-            <span class="child-hero__chip-value">{{ placement().stage ?? '—' }}</span>
-          </span>
-          @if (placement().grade) {
-            <span class="child-hero__chip">
-              <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-              <span class="child-hero__chip-key">{{ 'common.grade' | translate }}</span>
-              <span class="child-hero__chip-value">{{ placement().grade }}</span>
-            </span>
-          }
-          <span class="child-hero__chip">
-            <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <span class="child-hero__chip-key">{{ 'common.group' | translate }}</span>
-            <span class="child-hero__chip-value">{{ placement().group ?? '—' }}</span>
-          </span>
-        </div>
       </div>
+
+      @if (children().length > 1) {
+        <nav class="child-hero__switch" [attr.aria-label]="'childProfile.switchChild' | translate">
+          @for (sibling of children(); track sibling.uid) {
+            <a class="kid-switch" [routerLink]="['/my-children', sibling.uid]" [class.is-active]="sibling.uid === child.uid"
+               [attr.aria-current]="sibling.uid === child.uid ? 'page' : null">
+              <span class="kid-avatar kid-avatar--xs" aria-hidden="true">{{ initials(sibling.displayName) }}</span>
+              {{ sibling.firstName || sibling.displayName }}
+            </a>
+          }
+        </nav>
+      }
     </div>
 
     <dl class="child-hero__facts">
       <div class="child-hero__fact">
         <dt>
+          <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12v5c3 2 9 2 12 0v-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          {{ 'common.stage' | translate }}
+        </dt>
+        <dd>{{ placement().stage ?? '—' }}</dd>
+      </div>
+      @if (placement().grade) {
+        <div class="child-hero__fact">
+          <dt>
+            <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            {{ 'common.grade' | translate }}
+          </dt>
+          <dd>{{ placement().grade }}</dd>
+        </div>
+      }
+      <div class="child-hero__fact">
+        <dt>
+          <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          {{ 'common.group' | translate }}
+        </dt>
+        <dd>{{ placement().group ?? '—' }}</dd>
+      </div>
+      <div class="child-hero__fact">
+        <dt>
           <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           {{ 'childProfile.lastActive' | translate }}
         </dt>
-        <dd>
-          @if (child.lastLoginAt) { {{ child.lastLoginAt | date:'medium' }} } @else { {{ 'childProfile.neverActive' | translate }} }
-        </dd>
+        <dd>@if (child.lastLoginAt) { {{ child.lastLoginAt | date:'MMM d, y, h:mm a' }} } @else { {{ 'childProfile.neverActive' | translate }} }</dd>
       </div>
       @if (child.mobileNumber) {
         <div class="child-hero__fact">
@@ -72,7 +86,7 @@
             <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             {{ 'childProfile.mobile' | translate }}
           </dt>
-          <dd dir="ltr">{{ child.mobileNumber }}</dd>
+          <dd><span dir="ltr">{{ child.mobileNumber }}</span></dd>
         </div>
       }
       <div class="child-hero__fact">
@@ -83,18 +97,6 @@
         <dd>{{ child.createdAt | date:'mediumDate' }}</dd>
       </div>
     </dl>
-
-    @if (children().length > 1) {
-      <nav class="child-hero__switch" [attr.aria-label]="'childProfile.switchChild' | translate">
-        @for (sibling of children(); track sibling.uid) {
-          <a class="kid-switch" [routerLink]="['/my-children', sibling.uid]" [class.is-active]="sibling.uid === child.uid"
-             [attr.aria-current]="sibling.uid === child.uid ? 'page' : null">
-            <span class="kid-avatar kid-avatar--xs" [attr.data-variant]="avatarVariant(sibling.uid)" aria-hidden="true">{{ initials(sibling.displayName) }}</span>
-            {{ sibling.firstName || sibling.displayName }}
-          </a>
-        }
-      </nav>
-    }
   </section>
 
   @if (childDataError()) {

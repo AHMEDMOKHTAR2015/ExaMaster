@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { UserAdminService } from '../../services/admin';
 import { User } from '../../models';
 import { BaseComponent } from '../../shared/base/base.component';
-import { ChildPlacement, SchoolStructureLookup, avatarVariant, initials } from './child-display';
+import { ChildPlacement, SchoolStructureLookup, initials } from './child-display';
 
 /**
  * A parent's children, one card each; a card opens that child's profile
@@ -25,7 +25,6 @@ export class MyChildrenComponent extends BaseComponent implements OnInit {
 
   readonly children = signal<User[]>([]);
 
-  protected readonly avatarVariant = avatarVariant;
   protected readonly initials = initials;
 
   async ngOnInit(): Promise<void> {

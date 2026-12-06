@@ -72,7 +72,7 @@ async function allPages<T>(fetch: (cursor?: string) => Promise<PagedResult<T>>):
   return items;
 }
 
-/** A colour per child, steady across visits: the same child keeps the same avatar. */
+/** A colour per teacher, steady across visits. Children are in the brand blue. */
 export function avatarVariant(id: string | undefined): 'brand' | 'mint' | 'sky' | 'amber' {
   const variants = ['brand', 'mint', 'sky', 'amber'] as const;
   return variants[Number(id ?? 0) % variants.length] ?? 'brand';
