@@ -1,6 +1,6 @@
 # QuizMaster service
 
-**Serves:** the QuizMasterPro Angular app (`/Users/ahmedmokhtar/QuizMasterPro`): all of its data, authorization and sign-in.
+**Serves:** the QuizMasterPro Angular app (`client/` at the repository root): all of its data, authorization and sign-in.
 **Endpoint framework:** Minimal APIs + MediatR
 **Database:** SQL Server (`QuizMaster`), EF Core, PascalCase tables (singular type name) and columns
 **Port:** 4401 / 4451
@@ -33,8 +33,7 @@ Every tenant-owned aggregate implements `IMultitenancy`. `QuizMasterDbContext` a
 
 | Aggregate | What it enforces |
 |---|---|
-| `Tenant` | slug format; `IsActive=false` suspends every member (no roles) |
-| `Tenant` | slug is the app's tenant id (`^[a-z0-9][a-z0-9_-]*$`), permanent and unique; `Suspend` removes every member's roles on their next request and deletes nothing; created only with its first administrator (`CreateTenant`, platform administrators only) |
+| `Tenant` | slug is the app's tenant id (`^[a-z0-9][a-z0-9_-]*$`), permanent and unique; `Suspend` (`IsActive=false`) removes every member's roles on their next request and deletes nothing; created only with its first administrator (`CreateTenant`, platform administrators only) |
 | `User` | role combinations (a STUDENT holds no other role; PLATFORM_ADMIN is never tenant-assignable; you cannot remove your own admin role or deactivate yourself); placement comes from the class; `LastActiveOn` is stamped by every sign-in and session renewal (`SignInSessions`, straight to the column, so it is never an audited edit) |
 | `Stage`, `Grade`, `ClassGroup`, `Subject`, `Teacher` | reference data; class stage/grade derived from its grade |
 | `Subject` tags | a subject owns its `SubjectTag`s (topics; unique name per subject, case-insensitive; a kept tag keeps its id when renamed). Questions (bank and teacher-quiz) carry `TagIds` of **their own subject only** (`Subject.TagsFor` builds the only non-empty `QuestionTags`); moving a question to another subject drops its tags; a removed tag (or deleted subject) is dropped from questions by the handler in the same commit (JSON lists, no FK). Every `ParticipationAnswer` snapshots the question's `TagIds` at submission, for per-topic strength/weakness reads |
@@ -92,6 +91,6 @@ All under `/api`; see Swagger. Areas: `me`, `users`, `access-requests`, `platfor
 - An assignment links a quiz; students always sit the linked quiz (there is no per-assignment question list).
 - Ids are integers assigned by the database.
 
-## Not built yet
+## Hosting
 
-Hosting: the API and the app still need somewhere to run in production.
+One Azure Web App runs this API, which also serves the built Angular app from `wwwroot` (`API/ClientAppHosting.cs`). Every push to `main` deploys it (`.github/workflows/deploy.yml`); the setup is in the root `README.md`.

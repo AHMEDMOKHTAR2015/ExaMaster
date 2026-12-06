@@ -1,6 +1,6 @@
 # QuizMasterPro backend: DDD × Vertical Slice × Clean Architecture
 
-The .NET backend for the QuizMasterPro Angular app (`/Users/ahmedmokhtar/QuizMasterPro`). Generated from the `ddd-microservices` template. It is the app's whole backend: data, authorization **and sign-in** (it is the app's identity provider). One service today, `QuizMaster` (see its `CLAUDE.md`).
+The .NET backend for the QuizMasterPro Angular app (`../client`). Generated from the `ddd-microservices` template. It is the app's whole backend: data, authorization **and sign-in** (it is the app's identity provider). One service today, `QuizMaster` (see its `CLAUDE.md`).
 
 ## Repo structure
 

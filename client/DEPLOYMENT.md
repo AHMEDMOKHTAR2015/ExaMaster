@@ -1,52 +1,40 @@
 # Deployment
 
-The app is a static site; its backend is the QuizMasterPro API (`../QuizMasterPro.Backend`), which has its own
-deployment. Nothing here uses Firebase, and where the built app is hosted is not decided yet.
+The app and its API (`../backend`) are deployed together, to one Azure Web App: the API serves the built app from its
+`wwwroot`, next to `/api` and `/hubs`. It is one origin, so `environment.prod.ts` uses the relative `/api`. The one-time
+Azure setup and the app settings the API needs are in the [root README](../README.md#deploying).
 
-## Before the first release without Firebase
+## How a release happens
 
-The site that is live today (Firebase Hosting, `quizmaster-70391.web.app`) still serves the old Firebase build: nothing
-in this repo deploys there any more. `environment.prod.ts` points at `https://api.quizmaster.invalid/api` on purpose, so
-a production build made before the API's address is decided fails on its first request rather than calling a wrong
-host.
+Every push to `main` runs `.github/workflows/deploy.yml`, except a push that changes only `.md` files. It runs both CIs,
+builds the app, publishes the API with `dist/ng6-quiz` in its `wwwroot`, wakes the Web App, deploys, and waits for
+`/health` to answer. A pull request that touches `client/` runs `client-ci.yml` only: lint, unit tests, production build.
 
-In order:
-
-1. **Host the API** and its SQL Server database. Set, per environment: `ConnectionStrings__Database`,
-   `AuthTokenOptions__SigningKey` (a random secret of at least 32 characters — the API refuses to start without it), and
-   `ClientAppOptions__AllowedOrigins` (the app's address, for CORS). The host must allow **WebSockets** for the live
-   notifications (`/hubs/notifications`; SignalR falls back to slower transports without them), and more than one API
-   instance needs a SignalR backplane (Redis, or Azure SignalR Service) — see the API's `DependencyInjection.cs`.
-2. **Put the API's address in `environment.prod.ts`** (`apiUrl`, ending in `/api`).
-3. **Start empty.** Nothing is carried over from the Firebase app: its data stays in Firebase, and the new system starts
-   with only the platform administrator (set `PlatformAdministratorOptions__Password` before the first start). The
-   platform administrator creates each school (Platform console → New organization), whose administrator signs in with
-   the password shown once and builds the school: structure, teachers, families, quizzes. The same console's Admin
-   password rescues a school whose only administrator forgot theirs.
-4. **Choose a host for the app and deploy `dist/ng6-quiz`** there (see below), then retire the old Firebase site.
-
-## Building and hosting the app
-
-**CI checks, it does not deploy.** `.github/workflows/ci.yml` runs on every push to `main` and every pull request: lint,
-unit tests, production build. Add the deploy step for whichever host is chosen after those.
-
-The GitHub repository still holds the secret `FIREBASE_SERVICE_ACCOUNT_QUIZMASTER_70391` (the key of the service account
-`github-action-1043164556`, Firebase Hosting admin) from the old workflow. Nothing uses it now; delete the secret, and the
-service account in the Google Cloud console, once the old site is retired.
+Database migrations run when the API starts. If they fail, the API logs it as critical and starts anyway, so after a
+release with a migration check the Web App's log stream, not only `/health`.
 
 Tests run under the `ChromeHeadlessCI` launcher in `src/karma.conf.js`; plain `ChromeHeadless` cannot start its sandbox
-on a GitHub runner. The workflow installs npm 12 because `package-lock.json` is produced by npm 12 and npm 10 builds a
+on a GitHub runner. The workflows install npm 12 because `package-lock.json` is produced by npm 12 and npm 10 builds a
 different tree from it — regenerate the lock with `npx npm@12 install`, not an older npm.
 
-Whatever serves `dist/ng6-quiz` needs a catch-all rewrite to `/index.html` — the app is a SPA with client-side routing,
-so anything else 404s on a page refresh. Caching is split three ways because only some of the output is content-hashed:
+## How the app is served
+
+`ClientAppHosting.cs` in the API answers any path that is not a file, `/api` or `/hubs` with `index.html` — the app is a
+SPA with client-side routing, so anything else would 404 on a page refresh. Caching is split three ways because only some
+of the output is content-hashed:
 
 | Path | Cache-Control | Why |
 |---|---|---|
-| `*.js`, `*.css`, `media/**` | `max-age=31536000, immutable` | Hashed by the esbuild builder — a change is always a new URL |
-| `assets/**` | `max-age=0, must-revalidate` | Copied verbatim with stable names; a translation fix must appear without a rename |
+| `*.js`, `*.css` at the root, `media/**` | `public, max-age=31536000, immutable` | Hashed by the esbuild builder — a change is always a new URL |
+| `assets/**` and everything else | `no-cache` | Copied verbatim with stable names; a translation fix must appear without a rename |
 | `index.html` | `no-cache, no-store` | Names the current hashed bundles; caching it pins users to an old deploy |
 
+## Starting a new environment
+
+A new database holds only the platform administrator, and only if `PlatformAdministratorOptions__Password` was set before
+the first start. The platform administrator creates each school (Platform console → New organization), whose
+administrator signs in with the password shown once and builds the school: structure, teachers, families, quizzes. The
+same console's Admin password rescues a school whose only administrator forgot theirs.
 
 ## Local development
 
@@ -65,13 +53,14 @@ npm test -- --watch=false --browsers=ChromeHeadless
 npm run build                                         # must be warning-free
 ```
 
-and, in the backend repo, `dotnet test` and `tests/smoke/smoke.sh` against a freshly seeded database.
+and, in `../backend`, `dotnet test` (needs Docker) and `tests/smoke/smoke.sh` against a freshly seeded database.
 
 ## Known risks
 
 **No staging environment.** A second API + database for rehearsing releases is the real fix.
 
-**Backups are the database's.** Configure SQL Server backups where the API is hosted before real data arrives.
+**Backups are the database's.** Azure SQL Database takes them automatically, but keeps them 7 days by default: check that
+the retention is long enough, and try a restore before you need one.
 
 **Mobile numbers are unique platform-wide.** `EmailBuilder` builds `{mobile}@mobile.local` sign-in emails without a
 school namespace, so the second school to register a given number is refused. Namespacing it needs the school known *at

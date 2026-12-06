@@ -1,7 +1,7 @@
 # QuizMaster
 
-A multi-tenant quiz and homework platform for schools: this Angular 18 app, and its .NET API in
-[QuizMasterPro.Backend](https://github.com/AHMEDMOKHTAR2015/QuizMasterPro.Backend).
+A multi-tenant quiz and homework platform for schools: this Angular 20 app, and its .NET API in
+[`backend/`](../backend/README.md).
 
 Students take quizzes and submit homework; teachers author quizzes, assign them to their classes and grade written answers; parents track their children's participation; school admins manage users, subjects and the stage/grade/class hierarchy. The app ships in English and Arabic, with full right-to-left support.
 
@@ -17,16 +17,16 @@ Students take quizzes and submit homework; teachers author quizzes, assign them 
 
 ## Tech stack
 
-- **Angular 18** — standalone components, signals, lazy-loaded routes, OnPush change detection throughout
-- **QuizMasterPro.Backend** — .NET 10 API on SQL Server: data, sign-in, grading and notifications
+- **Angular 20** — standalone components, signals, lazy-loaded routes, OnPush change detection throughout
+- **The API in `backend/`** — .NET 10 on SQL Server: data, sign-in, grading and notifications
 - **@ngx-translate** — English/Arabic with RTL layout support
-- A static site once built (`dist/ng6-quiz`); where it is hosted is not decided yet (see `DEPLOYMENT.md`)
+- A static site once built (`dist/ng6-quiz`), served in production by the API itself on Azure (see `DEPLOYMENT.md`)
 
 ## Getting started
 
 **Prerequisites:** Node.js and npm; for the API, the .NET 10 SDK and Docker.
 
-Start the API first, in the backend repo (it creates and seeds a demo school on first start):
+Start the API first, in `../backend` (on an empty database it creates only the platform administrator):
 
 ```bash
 docker compose up -d sqlserver

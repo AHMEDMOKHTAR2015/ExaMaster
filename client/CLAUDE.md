@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 QuizMasterPro (`ng6-quiz`) is an Angular 20 (standalone components, signals) quiz platform. Its backend is the .NET API
 in `../backend` (SQL Server): data, sign-in, grading and notifications all live there. The app uses no
 Firebase at all — an ESLint rule refuses Firebase imports (`eslint.config.js`) and the repo carries no Firebase config.
-Where the built app is hosted is not decided yet (see Hosting below).
+In production the API serves the built app, on Azure (see Hosting below).
 
 Users take quizzes; teachers manage quizzes/homework for their classes; parents ("user admins") manage their children's
 accounts and view participation; application admins manage their school (users, subjects, stages/grades/classes,
@@ -24,7 +24,7 @@ npm test -- --watch=false --browsers=ChromeHeadless   # single headless run, e.g
 npm run lint                # ng lint (ESLint 9 flat config, see eslint.config.js)
 ```
 
-To run locally, start the API first (in the backend repo): `docker compose up -d sqlserver`, then
+To run locally, start the API first (in `../backend`): `docker compose up -d sqlserver`, then
 `dotnet run --project src/Services/QuizMaster/QuizMaster.API` (port 4401). Then `npm start`. An empty database gets
 exactly one account, the platform administrator: sign in as `platform@quizmasterpro.local` with `@dminP@$$w0rd`, create a
 school in the platform console, and sign in as its administrator with the password shown once. Started with
@@ -45,7 +45,7 @@ ng test --include='**/quiz-runner.spec.ts' --watch=false --browsers=ChromeHeadle
 
 `prestart`/`prebuild` auto-run `tools/generate-asset-manifest.js`, which generates an asset manifest consumed by the app — don't skip it when invoking the Angular CLI directly (bypassing `npm start`/`npm run build`).
 
-The `build` architect target uses the esbuild-based `@angular-devkit/build-angular:application` builder with `defaultConfiguration: "production"` — a bare `ng build` is already optimized. Output goes to `dist/ng6-quiz/` (flat layout, no `browser/` subfolder). `environment.prod.ts` points at an unresolvable API address on purpose until the API's production address is decided: a production build fails loudly instead of calling a wrong host.
+The `build` architect target uses the esbuild-based `@angular-devkit/build-angular:application` builder with `defaultConfiguration: "production"` — a bare `ng build` is already optimized. Output goes to `dist/ng6-quiz/` (flat layout, no `browser/` subfolder). `environment.prod.ts` uses the relative `/api`, because the API serves the app from its own origin; a production build therefore works only behind the API, not on a static server of its own.
 
 ## Architecture
 
@@ -269,10 +269,9 @@ Three things about it that are easy to break:
 
 ### Hosting
 
-Not decided, and nothing deploys the app: `.github/workflows/ci.yml` only lints, tests and builds. The build is a static
-site in `dist/ng6-quiz`, and whatever serves it needs a catch-all rewrite to `/index.html` (the app routes client-side,
-so anything else 404s on refresh) and three cache tiers — immutable for the content-hashed bundles, must-revalidate for
-the verbatim-copied `assets/`, no-store for `index.html`. The API's `ClientAppOptions:AllowedOrigins` must list its
-address. Quiz cover images are
-build-time assets under `src/assets/quiz-images`, listed by `tools/generate-asset-manifest.js`; there is no file upload.
+The API serves the app from one Azure Web App. Every push to `main` runs both CIs (this side's is
+`.github/workflows/client-ci.yml`: lint, test, build), then `deploy.yml` copies `dist/ng6-quiz` into the API's `wwwroot`.
+`ClientAppHosting.cs` in the API does the rest: any path that is not a file, `/api` or `/hubs` gets `index.html` (the app
+routes client-side), and there are three cache tiers — immutable for the content-hashed bundles, revalidated for the
+verbatim-copied `assets/`, no-store for `index.html`. Quiz cover images are build-time assets under `src/assets/quiz-images`, listed by `tools/generate-asset-manifest.js`; there is no file upload.
 [DEPLOYMENT.md](DEPLOYMENT.md) is the runbook.

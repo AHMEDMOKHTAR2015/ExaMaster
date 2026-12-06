@@ -1,10 +1,10 @@
 # QuizMasterPro backend
 
-A .NET 10 backend for the [QuizMasterPro](https://github.com/AHMEDMOKHTAR2015/QuizMasterPro) Angular app: sign-in, schools (tenants), the question bank, quizzes, homework, server-side grading, teacher review, One Time Join attempt locks, notifications and the dashboards. The app uses nothing else.
+A .NET 10 backend for the QuizMasterPro Angular app in [`client/`](../client/README.md): sign-in, schools (tenants), the question bank, quizzes, homework, server-side grading, teacher review, One Time Join attempt locks, notifications and the dashboards. The app uses nothing else.
 
 Built from the `ddd-microservices` template (DDD × Vertical Slice × Clean Architecture). SQL Server, EF Core, Minimal APIs + MediatR.
 
-> The Angular app's `backend-api` branch runs entirely on this API. Going live needs this API hosted; see the app's `DEPLOYMENT.md`. There is no data import: the system starts empty, with only its platform administrator.
+> In production this API also serves the built Angular app, from one Azure Web App; see [Deploying](../README.md#deploying). There is no data import: the system starts empty, with only its platform administrator.
 
 ---
 
@@ -15,7 +15,8 @@ docker compose up -d sqlserver                                   # SQL Server 20
 #   (or any SQL Server you already have: set ConnectionStrings:Database with dotnet user-secrets)
 
 dotnet tool restore
-dotnet test                                                      # domain tests, no database needed
+dotnet test tests/QuizMaster.Domain.Tests                        # domain tests, no database needed
+dotnet test                                                      # + the API tests, which start their own SQL Server in Docker
 dotnet run --project src/Services/QuizMaster/QuizMaster.API      # migrates; first run creates the platform administrator → https://localhost:4451/swagger
 ```
 
@@ -43,7 +44,7 @@ bash tests/smoke/smoke.sh        # end-to-end checks: grading, review, notificat
 
 ```bash
 dotnet run --project src/Services/QuizMaster/QuizMaster.API       # http://localhost:4401
-npm start                                                         # in the Angular repo
+npm start                                                         # in ../client
 ```
 
 Sign in as `platform@quizmasterpro.local` / `@dminP@$$w0rd` and create a school. With the demo school seeded, its
@@ -78,10 +79,6 @@ Every request is authorized in two layers (role, then ownership of the specific 
 - Grading happens only on the server (`POST /api/submissions` + `Domain/Grading`); answer keys are never mapped into student-facing DTOs (`SittingDto` has no field for them).
 - Answers stay withheld until an assignment is due, even when the student re-reads the attempt later; a homework submission is always graded against the assignment's own quiz.
 - Dashboards and review queues are plain queries: nothing denormalized to keep in sync.
-
-## Not built yet
-
-Hosting: the API and the app still need somewhere to run in production.
 
 ## Licensing notes
 

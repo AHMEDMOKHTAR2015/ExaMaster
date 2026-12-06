@@ -5,7 +5,7 @@ The QuizMaster school quiz platform in one repository:
 | Folder | What it is |
 |---|---|
 | [`backend/`](backend/README.md) | .NET 10 API on SQL Server: sign-in, schools, quizzes, grading, notifications |
-| [`client/`](client/README.md) | Angular 18 app |
+| [`client/`](client/README.md) | Angular 20 app |
 
 In production both run on one Azure Web App (`ExaMaster`). The API serves the built Angular app from its `wwwroot`,
 next to `/api` (the API) and `/hubs/notifications` (live notifications). It is one origin, so no CORS setup is needed.
@@ -50,7 +50,7 @@ the first school from the platform console.
 - **One instance only.** Scaling out needs Azure SignalR Service as a backplane (see
   `backend/src/Services/QuizMaster/QuizMaster.API/DependencyInjection.cs`).
 - **Migrations run at startup.** The database user needs rights to change the schema.
-- **Swagger is public.** It is on in every environment, at `/swagger`.
+- **Swagger is off.** It is mapped in Development only, so production has no `/swagger`.
 
 ## Local development
 
